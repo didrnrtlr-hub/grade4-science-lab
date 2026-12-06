@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>초등 4학년 가상 과학 탐구실</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-badge">초등 4학년 과학</span>
+        <h1>🔬 가상 과학 탐구실</h1>
+      </div>
+      <div class="header-actions">
+        <a href="outputs/학습지_4학년_가상과학탐구실_기본.html" target="_blank" class="worksheet-btn" title="A4 인쇄용 탐구 학습지 열기">
+          📝 탐구 학습지 (인쇄)
+        </a>
+        <button id="openReportBtn" class="report-btn" title="4개 실험 결과 한눈에 보기">
+          📑 나의 탐구 보고서 <span id="reportBadge" class="report-count">0/4</span>
+        </button>
+        <button id="soundToggle" class="icon-btn" title="효과음 켜기/끄기" aria-pressed="true">
+          🔊 효과음 켜짐
+        </button>
+      </div>
+    </div>
+    <nav class="lab-tabs" role="tablist" aria-label="실험실 선택">
+      <button id="tab-gravity" class="tab-btn active" data-tab="gravity" role="tab" aria-selected="true" aria-controls="lab-gravity" tabindex="0">
+        <span class="tab-icon">🚀</span>
+        <span class="tab-text">
+          <strong>행성 중력·무게</strong>
+          <small>물체의 무게 · 심화 확장</small>
+        </span>
+      </button>
+      <button id="tab-volcano" class="tab-btn" data-tab="volcano" role="tab" aria-selected="false" aria-controls="lab-volcano" tabindex="-1">
+        <span class="tab-icon">🌋</span>
+        <span class="tab-text">
+          <strong>화산 분출 실험</strong>
+          <small>땅의 변화 · 화산</small>
+        </span>
+      </button>
+      <button id="tab-water" class="tab-btn" data-tab="water" role="tab" aria-selected="false" aria-controls="lab-water" tabindex="-1">
+        <span class="tab-icon">❄️</span>
+        <span class="tab-text">
+          <strong>물의 상태 변화</strong>
+          <small>관찰 확대 + 분자 모형</small>
+        </span>
+      </button>
+      <button id="tab-strata" class="tab-btn" data-tab="strata" role="tab" aria-selected="false" aria-controls="lab-strata" tabindex="-1">
+        <span class="tab-icon">🦕</span>
+        <span class="tab-text">
+          <strong>지층·화석 타임머신</strong>
+          <small>지층과 화석 · 심화 확장</small>
+        </span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <!-- ==================== 1. 행성별 중력·무게 실험실 ==================== -->
+    <section id="lab-gravity" class="lab-panel active" role="tabpanel" aria-labelledby="tab-gravity">
+      <div class="inquiry-banner banner-blue">
+        <span class="banner-tag">탐구 질문</span>
+        <p>같은 물체를 <strong>달·화성·목성·우주정거장</strong>에 가져가면 <strong>질량(물체의 양)</strong>과 <strong>무게(당기는 힘)</strong>는 변할까요, 그대로일까요?</p>
+      </div>
+
+      <div class="predict-bar" data-lab="gravity">
+        <span class="predict-title">1단계 · 내 예상</span>
+        <span class="predict-q">지구에서 200g인 사과를 달에 가져가면?</span>
+        <div class="predict-options">
+          <button class="predict-btn" data-ans="lighter">무게가 가벼워진다</button>
+          <button class="predict-btn" data-ans="same">무게가 똑같다</button>
+          <button class="predict-btn" data-ans="heavier">무게가 무거워진다</button>
+        </div>
+      </div>
+
+      <div class="lab-grid">
+        <div class="stage-card">
+          <div class="stage-toolbar">
+            <div class="segmented" id="gravityModeSwitch">
+              <button class="seg-btn active" data-mode="scale">⚖️ 용수철저울 비교</button>
+              <button class="seg-btn" data-mode="drop">⬇️ 두 천체 동시 낙하</button>
+            </div>
+            <div class="live-readout" id="gravityReadout">지구 기준 (중력 1.00배)</div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="gravityCanvas" width="760" height="460"></canvas>
+          </div>
+          <div class="stage-footer">
+            <button id="gravityActionBtn" class="primary-btn">📋 실험 결과 기록</button>
+            <button id="gravityDropBtn" class="accent-btn hidden">🚀 동시 떨어뜨리기!</button>
+            <button id="gravityResetBtn" class="ghost-btn">↺ 다시 놓기</button>
+          </div>
+          <div class="result-compare-card" id="gravityResultCard">
+            <div class="rc-head">
+              <span class="rc-badge">📊 내 예상 vs 실험 결과</span>
+              <button class="rc-check-btn hidden" data-check-lab="gravity">🔎 지금 결과 확인</button>
+            </div>
+            <div class="rc-body">위에서 <strong>내 예상</strong>을 고른 뒤, 오른쪽에서 <strong>🌕 달</strong>을 눌러 실험해 보세요!</div>
+          </div>
+        </div>
+
+        <aside class="control-column">
+          <div class="card">
+            <h3>🧪 실험 조건 조절</h3>
+
+            <div class="control-group" id="gravitySinglePlanetGroup">
+              <label>어느 곳에서 측정할까요? (지구 기본 → 천체 확장)</label>
+              <div class="pill-grid" id="planetSelect">
+                <button class="pill active" data-planet="earth">🌍 지구<small>기준 1배</small></button>
+                <button class="pill" data-planet="moon">🌕 달<small>약 0.17배</small></button>
+                <button class="pill" data-planet="mars">🔴 화성<small>약 0.38배</small></button>
+                <button class="pill" data-planet="jupiter">🟠 목성<small>약 2.53배</small></button>
+                <button class="pill" data-planet="iss">🛰️ 우주정거장<small>함께 낙하</small></button>
+              </div>
+            </div>
+
+            <div class="control-group hidden" id="gravityComparePlanetGroup">
+              <label>비교할 두 천체 선택 (공기 저항 없는 가상 비교)</label>
+              <div class="compare-selects">
+                <div>
+                  <span class="mini-label">왼쪽 천체</span>
+                  <select id="dropPlanetA" class="select-input">
+                    <option value="earth" selected>🌍 지구 (1.0배)</option>
+                    <option value="moon">🌕 달 (0.17배)</option>
+                    <option value="mars">🔴 화성 (0.38배)</option>
+                    <option value="jupiter">🟠 목성 (2.53배)</option>
+                    <option value="iss">🛰️ 우주정거장 (함께 낙하)</option>
+                  </select>
+                </div>
+                <div>
+                  <span class="mini-label">오른쪽 천체</span>
+                  <select id="dropPlanetB" class="select-input">
+                    <option value="earth">🌍 지구 (1.0배)</option>
+                    <option value="moon" selected>🌕 달 (0.17배)</option>
+                    <option value="mars">🔴 화성 (0.38배)</option>
+                    <option value="jupiter">🟠 목성 (2.53배)</option>
+                    <option value="iss">🛰️ 우주정거장 (함께 낙하)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label>실험할 물체 고르기 (질량은 어디서나 같아요)</label>
+              <div class="pill-grid four" id="objectSelect">
+                <button class="pill active" data-obj="apple">🍎 사과<small>질량 200 g</small></button>
+                <button class="pill" data-obj="pencilcase">🎒 필통<small>질량 500 g</small></button>
+                <button class="pill" data-obj="backpack">📚 책가방<small>질량 1.2 kg</small></button>
+                <button class="pill" data-obj="kid">🧑‍🚀 어린이<small>질량 36 kg</small></button>
+              </div>
+            </div>
+
+            <div class="concept-box">
+              <strong>💡 탐구 핵심 (질량 vs 무게)</strong>
+              <p id="gravityConceptText">지구에서는 용수철저울 눈금(g, kg)으로 물체의 무게를 비교합니다. 다른 천체에 가면 물체의 양(질량)은 그대로지만 천체가 당기는 힘(중력)이 달라져 저울 눈금이 변해요.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>📋 나의 탐구 기록표</h3>
+              <button id="gravityClearLog" class="text-btn">지우기</button>
+            </div>
+            <div class="table-wrap">
+              <table class="log-table">
+                <thead>
+                  <tr>
+                    <th>장소</th>
+                    <th>물체(질량)</th>
+                    <th>중력 배수</th>
+                    <th>관찰 결과</th>
+                  </tr>
+                </thead>
+                <tbody id="gravityLogBody">
+                  <tr class="empty-row"><td colspan="4">실험 후 [실험 결과 기록]을 눌러 비교해 보세요!</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 화산 분출 실험실 ==================== -->
+    <section id="lab-volcano" class="lab-panel" role="tabpanel" aria-labelledby="tab-volcano">
+      <div class="inquiry-banner banner-orange">
+        <span class="banner-tag">탐구 질문</span>
+        <p>화산이 분출할 때 마그마의 <strong>끈적임</strong>과 <strong>화산 가스 양</strong>이 다르면 <strong>용암이 흐른 거리</strong>와 <strong>화산재 퍼짐</strong>은 어떻게 달라질까요?</p>
+      </div>
+
+      <div class="predict-bar" data-lab="volcano">
+        <span class="predict-title">1단계 · 내 예상</span>
+        <span class="predict-q">같은 가스 조건에서 마그마가 묽을수록 용암은?</span>
+        <div class="predict-options">
+          <button class="predict-btn" data-ans="far">더 멀리 흘러내린다</button>
+          <button class="predict-btn" data-ans="same">비슷하게 흐른다</button>
+          <button class="predict-btn" data-ans="short">분화구 근처에 쌓인다</button>
+        </div>
+      </div>
+
+      <div class="lab-grid">
+        <div class="stage-card">
+          <div class="stage-toolbar">
+            <span class="status-chip" id="volcanoStatusChip">대기 중 · 조건 하나씩 바꿔 비교해 보세요</span>
+            <div class="live-readout" id="volcanoTypeBadge">예상 분출: 혼합 분출형</div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="volcanoCanvas" width="760" height="460"></canvas>
+          </div>
+          <div class="stage-footer">
+            <button id="volcanoEruptBtn" class="danger-btn">🌋 화산 분출 시작!</button>
+            <button id="volcanoResetBtn" class="ghost-btn">↺ 산 초기화</button>
+            <button id="volcanoPresetMild" class="soft-btn">비교1: 묽은 마그마</button>
+            <button id="volcanoPresetExplosive" class="soft-btn">비교2: 끈적한 마그마</button>
+          </div>
+          <div class="result-compare-card" id="volcanoResultCard">
+            <div class="rc-head">
+              <span class="rc-badge">📊 내 예상 vs 실험 결과</span>
+              <button class="rc-check-btn hidden" data-check-lab="volcano">🔎 지금 결과 확인</button>
+            </div>
+            <div class="rc-body">위에서 <strong>내 예상</strong>을 고른 뒤, <strong>[비교1: 묽은 마그마]</strong>와 <strong>[비교2: 끈적한 마그마]</strong>를 눌러 분출해 보세요!</div>
+          </div>
+        </div>
+
+        <aside class="control-column">
+          <div class="card">
+            <h3>🎛️ 마그마 조건 조절</h3>
+
+            <div class="control-group">
+              <div class="slider-head">
+                <label for="viscositySlider">마그마 끈적임 (점성)</label>
+                <span class="slider-val" id="viscosityVal">보통 (50%)</span>
+              </div>
+              <input type="range" id="viscositySlider" min="10" max="100" value="50" />
+              <div class="slider-marks">
+                <span>묽음 (잘 흐름)</span>
+                <span>보통</span>
+                <span>아주 끈적함</span>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="slider-head">
+                <label for="gasSlider">화산 가스 압력</label>
+                <span class="slider-val" id="gasVal">보통 (50%)</span>
+              </div>
+              <input type="range" id="gasSlider" min="10" max="100" value="50" />
+              <div class="slider-marks">
+                <span>약함</span>
+                <span>보통</span>
+                <span>매우 강함</span>
+              </div>
+            </div>
+
+            <div class="concept-box orange">
+              <strong>🪨 4학년 핵심 암석 비교 (현무암 vs 화강암)</strong>
+              <p id="volcanoRockInfo">마그마가 식어 만들어진 암석을 화성암이라고 해요.</p>
+              <div class="rock-compare">
+                <div class="rock-card">
+                  <span class="rock-dot basalt"></span>
+                  <div>
+                    <strong>현무암</strong>
+                    <small>지표에서 빨리 식음 · 어두운 색 · 알갱이 작음 (일부에 구멍 있음)</small>
+                  </div>
+                </div>
+                <div class="rock-card">
+                  <span class="rock-dot granite"></span>
+                  <div>
+                    <strong>화강암</strong>
+                    <small>지하 깊은 곳에서 천천히 식음 · 밝은 색 · 알갱이 큼</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>📋 화산 분출 비교 기록표</h3>
+              <button id="volcanoClearLog" class="text-btn">지우기</button>
+            </div>
+            <div class="table-wrap">
+              <table class="log-table">
+                <thead>
+                  <tr>
+                    <th>끈적임/가스</th>
+                    <th>용암 거리</th>
+                    <th>화산재 퍼짐</th>
+                    <th>흔들림</th>
+                  </tr>
+                </thead>
+                <tbody id="volcanoLogBody">
+                  <tr class="empty-row"><td colspan="4">조건을 바꿔 두 번 이상 분출해 비교해 보세요!</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 물의 상태 변화 실험실 ==================== -->
+    <section id="lab-water" class="lab-panel" role="tabpanel" aria-labelledby="tab-water">
+      <div class="inquiry-banner banner-teal">
+        <span class="banner-tag">탐구 질문</span>
+        <p>물의 온도를 바꾸면 <strong>높이(부피)와 저울 눈금(무게)</strong>은 어떻게 변할까요? 또 <strong>투명한 수증기</strong>와 <strong>하얀 김</strong>은 무엇이 다를까요?</p>
+      </div>
+
+      <div class="predict-bar" data-lab="water">
+        <span class="predict-title">1단계 · 내 예상</span>
+        <span class="predict-q">뚜껑을 닫은 채 물을 얼리면 높이와 무게는?</span>
+        <div class="predict-options">
+          <button class="predict-btn" data-ans="volUpMassSame">높이↑ · 무게 그대로</button>
+          <button class="predict-btn" data-ans="volDownMassSame">높이↓ · 무게 그대로</button>
+          <button class="predict-btn" data-ans="bothUp">높이↑ · 무게↑</button>
+        </div>
+      </div>
+
+      <div class="lab-grid">
+        <div class="stage-card">
+          <div class="stage-toolbar">
+            <span class="status-chip teal" id="waterStateBadge">💧 액체 (물) · 20°C</span>
+            <div class="live-readout" id="waterMetrics">높이(부피): 200 mL · 용기 속 무게: 200.0 g</div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="waterCanvas" width="760" height="460"></canvas>
+          </div>
+          <div class="stage-footer">
+            <button id="waterRecordBtn" class="primary-btn">📋 현재 상태 기록</button>
+            <button id="waterLidBtn" class="soft-btn active-toggle">🔒 비커 뚜껑: 닫힘</button>
+            <button id="waterViewModeBtn" class="soft-btn">🔬 분자 모형 보기 (선택)</button>
+            <button id="waterResetBtn" class="ghost-btn">↺ 새 물(200g)로 초기화</button>
+          </div>
+          <div class="result-compare-card" id="waterResultCard">
+            <div class="rc-head">
+              <span class="rc-badge">📊 내 예상 vs 실험 결과</span>
+              <button class="rc-check-btn hidden" data-check-lab="water">🔎 지금 결과 확인</button>
+            </div>
+            <div class="rc-body">위에서 <strong>내 예상</strong>을 고른 뒤, 오른쪽에서 <strong>🧊 얼리기 (-15°C)</strong>를 눌러 변화해 보세요!</div>
+          </div>
+        </div>
+
+        <aside class="control-column">
+          <div class="card">
+            <h3>🌡️ 온도 조절기</h3>
+
+            <div class="control-group">
+              <div class="slider-head">
+                <label for="tempSlider">현재 온도</label>
+                <span class="slider-val big-temp" id="tempVal">20°C</span>
+              </div>
+              <input type="range" id="tempSlider" min="-20" max="125" value="20" />
+              <div class="slider-marks">
+                <span>-20°C (얼음)</span>
+                <span>0°C (어는·녹는)</span>
+                <span>100°C (끓음)</span>
+                <span>125°C</span>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label>관찰 장면 바로가기</label>
+              <div class="pill-grid four" id="waterPresets">
+                <button class="pill" data-temp="-15">🧊 얼리기<small>-15°C</small></button>
+                <button class="pill" data-temp="0">💧🧊 녹는 중<small>0°C</small></button>
+                <button class="pill active" data-temp="20">🏫 교실 물<small>20°C</small></button>
+                <button class="pill" data-temp="65">💨 서서히 증발<small>65°C</small></button>
+                <button class="pill" data-temp="100">🫧 보글보글 끓음<small>100°C</small></button>
+                <button class="pill" data-temp="115">☁️ 끓음+김<small>115°C</small></button>
+              </div>
+            </div>
+
+            <div class="concept-box teal">
+              <strong>🔎 핵심 관찰 포인트</strong>
+              <p id="waterConceptText">액체 상태의 물은 눈금 200mL, 무게 200.0g입니다. 온도를 바꾸어 부피와 무게를 비교해 보세요.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>📋 상태 변화 기록표</h3>
+              <button id="waterClearLog" class="text-btn">지우기</button>
+            </div>
+            <div class="table-wrap">
+              <table class="log-table">
+                <thead>
+                  <tr>
+                    <th>온도</th>
+                    <th>관찰 상태</th>
+                    <th>부피</th>
+                    <th>남은 무게</th>
+                  </tr>
+                </thead>
+                <tbody id="waterLogBody">
+                  <tr class="empty-row"><td colspan="4">온도를 바꾼 뒤 [현재 상태 기록]을 눌러 비교해 보세요!</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 지층과 화석 타임머신 ==================== -->
+    <section id="lab-strata" class="lab-panel" role="tabpanel" aria-labelledby="tab-strata">
+      <div class="inquiry-banner banner-amber">
+        <span class="banner-tag">탐구 질문 · 심화 확장</span>
+        <p>오랜 시간에 걸쳐 여러 퇴적물이 차곡차곡 쌓여 <strong>지층</strong>이 되고, 옛날 생물은 어떻게 <strong>화석</strong>으로 남을까요?</p>
+      </div>
+
+      <div class="predict-bar" data-lab="strata">
+        <span class="predict-title">1단계 · 내 예상</span>
+        <span class="predict-q">수평으로 쌓인 지층에서 가장 먼저(오래전) 쌓인 층은?</span>
+        <div class="predict-options">
+          <button class="predict-btn" data-ans="bottom">가장 아래층</button>
+          <button class="predict-btn" data-ans="middle">가운데 층</button>
+          <button class="predict-btn" data-ans="top">가장 위층</button>
+        </div>
+      </div>
+
+      <div class="lab-grid">
+        <div class="stage-card">
+          <div class="stage-toolbar">
+            <span class="status-chip amber" id="strataStageBadge">1단계 · 여러 시대에 걸쳐 퇴적물 쌓기</span>
+            <div class="live-readout" id="strataTimeBadge">시간: 약 1억 년 전</div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="strataCanvas" width="760" height="460"></canvas>
+          </div>
+          <div class="stage-footer">
+            <button id="strataNextBtn" class="primary-btn">⏩ 다음 시대로 이동</button>
+            <button id="strataPourBtn" class="accent-btn">🌊 다음 시대 퇴적물 쌓기</button>
+            <button id="strataResetBtn" class="ghost-btn">↺ 처음부터 다시</button>
+          </div>
+          <div class="result-compare-card" id="strataResultCard">
+            <div class="rc-head">
+              <span class="rc-badge">📊 내 예상 vs 실험 결과</span>
+              <button class="rc-check-btn hidden" data-check-lab="strata">🔎 지금 결과 확인</button>
+            </div>
+            <div class="rc-body">위에서 <strong>내 예상</strong>을 고른 뒤, <strong>[🌊 다음 시대 퇴적물 쌓기]</strong>를 눌러 층이 쌓이는 순서를 관찰해 보세요!</div>
+          </div>
+        </div>
+
+        <aside class="control-column">
+          <div class="card">
+            <h3>⏳ 타임머신 조종판</h3>
+
+            <div class="control-group">
+              <label>탐구 단계 (클릭해서 이동)</label>
+              <div class="timeline-steps" id="strataTimeline">
+                <button class="step-pill active" data-step="0">1. 지층 쌓기</button>
+                <button class="step-pill" data-step="1">2. 생물 묻힘</button>
+                <button class="step-pill" data-step="2">3. 단단히 굳음</button>
+                <button class="step-pill" data-step="3">4. 지층 변형</button>
+                <button class="step-pill" data-step="4">5. 화석 발굴!</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label>화석으로 만들 옛날 생물 (서식 환경 자동 변경)</label>
+              <div class="pill-grid four" id="fossilSelect">
+                <button class="pill active" data-fossil="ammonite">🐚 암모나이트<small>옛날 바다</small></button>
+                <button class="pill" data-fossil="dino">🦕 공룡 뼈<small>옛날 강가·숲</small></button>
+                <button class="pill" data-fossil="trilobite">🪲 삼엽충<small>아주 옛날 바다</small></button>
+                <button class="pill" data-fossil="fern">🌿 고사리 잎<small>따뜻한 강가 숲</small></button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label>변형된 지층 모양 관찰 (4단계 적용)</label>
+              <div class="pill-grid three" id="tectonicSelect">
+                <button class="pill active" data-tectonic="flat">━ 수평 지층</button>
+                <button class="pill" data-tectonic="fold">〰️ 휘어진 지층</button>
+                <button class="pill" data-tectonic="fault">⚡ 어긋난 지층</button>
+              </div>
+            </div>
+
+            <div class="concept-box amber">
+              <strong>🔎 시대별 관찰 해설</strong>
+              <p id="strataConceptText">오랜 시간에 걸쳐 강물 세기가 달라지면서 모래·진흙·자갈이 여러 층으로 차곡차곡 쌓입니다. 아래층일수록 먼저 쌓였어요!</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>🏺 나의 화석 발굴 도감</h3>
+              <span class="badge-count" id="fossilCount">0 / 4 발굴</span>
+            </div>
+            <div class="fossil-collection" id="fossilCollection">
+              <div class="fossil-slot" data-slot="ammonite"><span>❓</span><small>암모나이트</small></div>
+              <div class="fossil-slot" data-slot="dino"><span>❓</span><small>공룡 뼈</small></div>
+              <div class="fossil-slot" data-slot="trilobite"><span>❓</span><small>삼엽충</small></div>
+              <div class="fossil-slot" data-slot="fern"><span>❓</span><small>고사리 잎</small></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    초등 4학년 과학 가상 탐구실 · 예상 → 실험 → 관찰 기록 → 확인의 순서로 탐구해 보세요. (좌·우 방향키로 탭 이동 가능)
+  </footer>
+
+  <!-- 전체 탐구 보고서 모달 -->
+  <div id="reportModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">초등 4학년 과학 탐구 정리</span>
+          <h2 id="reportModalTitle">📑 나의 전체 탐구 보고서</h2>
+        </div>
+        <div class="modal-actions">
+          <button id="printReportBtn" class="primary-btn">🖨️ 보고서 인쇄</button>
+          <button id="closeReportBtn" class="ghost-btn">✕ 닫기</button>
+        </div>
+      </div>
+      <div id="reportModalBody" class="report-grid"></div>
+    </div>
+  </div>
+
+  <script src="js/sound.js"></script>
+  <script src="js/gravity.js"></script>
+  <script src="js/volcano.js"></script>
+  <script src="js/water.js"></script>
+  <script src="js/strata.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
