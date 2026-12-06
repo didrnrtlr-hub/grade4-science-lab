@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>학습지 - 초등 4학년 가상 과학 탐구실 (기본)</title>
+<style>
+  @page { size: A4; margin: 12mm; }
+  :root { --fs: 12pt; --line: #222; --soft: #f2f4f7; --accent: #1e3a8a; }
+  * { box-sizing: border-box; }
+  html { background: #e5e7eb; }
+  body {
+    margin: 0 auto;
+    padding: 0;
+    width: 210mm;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-size: var(--fs);
+    line-height: 1.55;
+    color: #111;
+  }
+
+  /* 화면용 상단 인쇄 도구 바 (인쇄 시 숨김) */
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #1e3a8a;
+    color: #fff;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  }
+  .toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tool-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .tool-btn.primary { background: #fde047; color: #1e293b; }
+  .tool-btn.ghost { background: rgba(255,255,255,0.18); color: #fff; text-decoration: none; }
+
+  /* A4 개별 페이지 */
+  .sheet {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 11mm 13mm;
+    margin: 8mm auto;
+    background: #fff;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+    page-break-after: always;
+    break-after: page;
+    display: flex;
+    flex-direction: column;
+  }
+  .sheet:last-of-type {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  @media print {
+    html { background: #fff; }
+    body { width: auto; }
+    .no-print { display: none !important; }
+    .sheet {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+  }
+
+  .sheet-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--line);
+    padding-bottom: 2.5mm;
+    margin-bottom: 3.5mm;
+  }
+  h1 { font-size: 1.38em; margin: 0; letter-spacing: -0.02em; }
+  .meta { color: #444; font-size: 0.82em; font-weight: bold; }
+
+  /* 이름·번호 칸 (비워 둔다) */
+  .namebox { width: 100%; border: 1.5px solid var(--line); border-collapse: collapse; margin-bottom: 4mm; }
+  .namebox td { border: 1px solid var(--line); padding: 1.5mm 3mm; height: 9.5mm; }
+  .namebox .k { width: 14mm; background: var(--soft); text-align: center; font-weight: bold; font-size: 0.9em; }
+  .namebox .grow { width: auto; }
+
+  .goal {
+    border: 1px dashed #555;
+    border-radius: 2.5mm;
+    padding: 2.2mm 3.5mm;
+    margin-bottom: 4.5mm;
+    background: #fafafa;
+    font-size: 0.94em;
+  }
+  .goal b { margin-right: 2mm; }
+
+  /* 문항 블록 */
+  .q { margin: 0 0 4.2mm; break-inside: avoid; page-break-inside: avoid; }
+  .q-title { font-weight: bold; margin-bottom: 1.8mm; }
+  .q .no {
+    display: inline-block;
+    min-width: 6.5mm;
+    height: 6.5mm;
+    line-height: 6.2mm;
+    margin-right: 1.8mm;
+    text-align: center;
+    border: 1.5px solid var(--line);
+    border-radius: 50%;
+    font-weight: bold;
+    font-size: 0.85em;
+  }
+  .q .tag {
+    display: inline-block;
+    font-size: 0.76em;
+    font-weight: bold;
+    border: 1px solid #444;
+    border-radius: 3mm;
+    padding: 0 2mm;
+    margin-left: 1.5mm;
+    background: var(--soft);
+  }
+  .q-body { margin-left: 8.5mm; }
+
+  .blank {
+    display: inline-block;
+    min-width: 24mm;
+    border-bottom: 1.4px solid var(--line);
+    height: 1.15em;
+    vertical-align: bottom;
+  }
+  .blank.short { min-width: 15mm; }
+  .blank.wide { min-width: 44mm; }
+
+  .choices-inline {
+    display: flex;
+    gap: 5mm;
+    flex-wrap: wrap;
+    margin-top: 1.5mm;
+  }
+  .choices-inline span {
+    border: 1px solid #555;
+    border-radius: 2mm;
+    padding: 1mm 3mm;
+    font-size: 0.92em;
+  }
+
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1.8mm;
+    font-size: 0.92em;
+  }
+  table.data th, table.data td {
+    border: 1px solid var(--line);
+    padding: 1.8mm 2.5mm;
+    text-align: center;
+    height: 8.5mm;
+  }
+  table.data th { background: var(--soft); font-weight: bold; }
+  table.data td.left { text-align: left; }
+
+  /* 그래프 모눈 상자 */
+  .graph-wrap {
+    margin-top: 2mm;
+    border: 1.2px solid #555;
+    border-radius: 2mm;
+    padding: 2.5mm 3mm 2mm;
+    background: #fff;
+  }
+  .graph-caption {
+    font-size: 0.86em;
+    font-weight: bold;
+    margin-bottom: 1.5mm;
+    display: flex;
+    justify-content: space-between;
+  }
+  .graph-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .answer-lines div {
+    border-bottom: 1px solid #777;
+    height: 8mm;
+  }
+  .answer-box {
+    border: 1.2px solid var(--line);
+    border-radius: 2mm;
+    min-height: 16mm;
+    margin-top: 1.5mm;
+    padding: 2mm;
+  }
+
+  .ox-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 1.2mm 0;
+    padding-bottom: 1mm;
+    border-bottom: 1px dotted #ccc;
+  }
+  .ox {
+    display: inline-block;
+    width: 22mm;
+    border: 1.2px solid var(--line);
+    text-align: center;
+    letter-spacing: 2.5mm;
+    padding-left: 2.5mm;
+    font-weight: bold;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .match {
+    display: grid;
+    grid-template-columns: 1fr 18mm 1.35fr;
+    gap: 2mm;
+    margin-top: 2mm;
+    align-items: center;
+  }
+  .match-col { list-style: none; margin: 0; padding: 0; }
+  .match-col li {
+    border: 1.2px solid var(--line);
+    border-radius: 2mm;
+    padding: 1.5mm 2.5mm;
+    margin-bottom: 2.2mm;
+    font-size: 0.9em;
+    text-align: center;
+  }
+  .match-dots {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    height: 100%;
+    align-items: center;
+    font-size: 0.9em;
+    color: #555;
+  }
+
+  .sheet-footer {
+    margin-top: auto;
+    padding-top: 2.5mm;
+    border-top: 1px solid #bbb;
+    font-size: 0.76em;
+    color: #555;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <div>
+    <strong>📝 초등 4학년 가상 과학 탐구실 학습지 (총 4쪽)</strong>
+    <span style="opacity:.85; margin-left:8px;">인쇄 설정: A4 · 배율 100% · 흑백 가능 · 머리글/바닥글 끔 (원하는 쪽만 선택 출력 가능)</span>
+  </div>
+  <div class="toolbar-actions">
+    <a class="tool-btn ghost" href="../index.html">🔬 가상 실험실로 돌아가기</a>
+    <button class="tool-btn primary" onclick="window.print()">🖨️ 학습지 인쇄 / PDF 저장</button>
+  </div>
+</div>
+
+<!-- ==================== 1쪽: 행성 중력·무게 + 막대그래프 ==================== -->
+<section class="sheet">
+  <div class="sheet-head">
+    <h1>① 행성 중력·무게 탐구 활동지</h1>
+    <div class="meta">4학년 과학 · 물체의 무게 (심화 확장) · 1/4쪽</div>
+  </div>
+
+  <table class="namebox" aria-label="이름 쓰는 칸">
+    <tr>
+      <td class="k">학년</td><td style="width:18mm"></td>
+      <td class="k">반</td><td style="width:18mm"></td>
+      <td class="k">번호</td><td style="width:18mm"></td>
+      <td class="k">이름</td><td class="grow"></td>
+    </tr>
+  </table>
+
+  <div class="goal"><b>탐구 목표</b>같은 물체를 여러 천체에 가져갔을 때 질량과 무게를 비교하고, 비교 결과를 <b>막대그래프</b>로 나타낼 수 있다.</div>
+
+  <div class="q">
+    <div class="q-title"><span class="no">1</span> [실험 전 예상] 지구에서 200 g인 사과를 달에 가져가면 어떻게 될까요? 알맞은 것에 ○표 해 봅시다.</div>
+    <div class="q-body">
+      <div class="choices-inline">
+        <span>① 무게가 가벼워진다</span>
+        <span>② 무게가 똑같다</span>
+        <span>③ 무게가 무거워진다</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="q">
+    <div class="q-title"><span class="no">2</span> [실험 관찰 기록] 가상 실험실에서 <b>사과(질량 200 g)</b>를 골라 각 장소의 질량과 용수철저울 눈금을 적어 봅시다.</div>
+    <div class="q-body">
+      <table class="data">
+        <thead>
+          <tr>
+            <th style="width:24%">장소</th>
+            <th>지구</th>
+            <th>달</th>
+            <th>화성</th>
+            <th>목성</th>
+            <th>우주정거장</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>물체의 양 (질량)</th>
+            <td>200 g</td><td></td><td></td><td></td><td></td>
+          </tr>
+          <tr>
+            <th>저울 눈금 (g 상당)</th>
+            <td>200 g</td><td></td><td></td><td></td><td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="q">
+    <div class="q-title"><span class="no">3</span> [자료 정리] 여러 장소의 <b>사과 저울 눈금 크기</b>를 한눈에 비교하기 좋게 <b>막대그래프</b>로 그려 봅시다. <span class="tag">비교 → 막대그래프</span></div>
+    <div class="q-body">
+      <div class="graph-wrap">
+        <div class="graph-caption">
+          <span>제목: 장소에 따른 사과(지구 기준 200 g)의 용수철저울 눈금 비교</span>
+          <span>한 칸 = 50 g · 0부터 폭과 간격을 같게 그려요</span>
+        </div>
+        <svg viewBox="0 0 650 252" xmlns="http://www.w3.org/2000/svg" aria-label="행성별 무게 막대그래프 모눈">
+          <!-- 세로축 단위 -->
+          <text x="6" y="15" font-size="10.5" font-weight="bold" fill="#222">저울 눈금(g 상당)</text>
+          <!-- 가로 모눈선: 0 ~ 600 (12칸, 한 칸 16px, y=214이 0) -->
+          <g stroke="#cbd5e1" stroke-width="1">
+            <line x1="72" y1="22" x2="600" y2="22" stroke="#64748b"/>
+            <line x1="72" y1="38" x2="600" y2="38"/>
+            <line x1="72" y1="54" x2="600" y2="54" stroke="#64748b"/>
+            <line x1="72" y1="70" x2="600" y2="70"/>
+            <line x1="72" y1="86" x2="600" y2="86" stroke="#64748b"/>
+            <line x1="72" y1="102" x2="600" y2="102"/>
+            <line x1="72" y1="118" x2="600" y2="118" stroke="#64748b"/>
+            <line x1="72" y1="134" x2="600" y2="134"/>
+            <line x1="72" y1="150" x2="600" y2="150" stroke="#64748b"/>
+            <line x1="72" y1="166" x2="600" y2="166"/>
+            <line x1="72" y1="182" x2="600" y2="182" stroke="#64748b"/>
+            <line x1="72" y1="198" x2="600" y2="198"/>
+          </g>
+          <!-- 세로 안내선 (각 막대 중심) -->
+          <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3">
+            <line x1="125" y1="22" x2="125" y2="214"/>
+            <line x1="230" y1="22" x2="230" y2="214"/>
+            <line x1="335" y1="22" x2="335" y2="214"/>
+            <line x1="440" y1="22" x2="440" y2="214"/>
+            <line x1="545" y1="22" x2="545" y2="214"/>
+          </g>
+          <!-- 축선 -->
+          <line x1="72" y1="22" x2="72" y2="214" stroke="#111" stroke-width="2"/>
+          <line x1="72" y1="214" x2="600" y2="214" stroke="#111" stroke-width="2"/>
+          <!-- 세로 눈금 숫자 -->
+          <g font-size="11" text-anchor="end" fill="#222">
+            <text x="64" y="26">600</text>
+            <text x="64" y="58">500</text>
+            <text x="64" y="90">400</text>
+            <text x="64" y="122">300</text>
+            <text x="64" y="154">200</text>
+            <text x="64" y="186">100</text>
+            <text x="64" y="218">0</text>
+          </g>
+          <!-- 지구 기준 예시 점선 막대 -->
+          <rect x="103" y="150" width="44" height="64" fill="#e2e8f0" stroke="#475569" stroke-dasharray="3,2"/>
+          <text x="125" y="145" font-size="10" text-anchor="middle" fill="#475569">예시(200)</text>
+          <!-- 가로 항목 라벨 + 가로축 이름 -->
+          <g font-size="12" font-weight="bold" text-anchor="middle" fill="#111">
+            <text x="125" y="234">지구</text>
+            <text x="230" y="234">달</text>
+            <text x="335" y="234">화성</text>
+            <text x="440" y="234">목성</text>
+            <text x="545" y="234">우주정거장</text>
+          </g>
+          <text x="624" y="234" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#222">(장소)</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="q">
+    <div class="q-title"><span class="no">4</span> [결론 정리] 실험과 막대그래프를 보고 빈칸을 채우며 정리해 봅시다.</div>
+    <div class="q-body">
+      • 다른 천체에 가도 물체 자체의 양인 <span class="blank"></span>은(는) 변하지 않고 그대로입니다.<br>
+      • 천체가 끌어당기는 힘인 <span class="blank"></span>이(가) 달라서 저울 눈금(무게)이 달라집니다.<br>
+      • 막대그래프에서 저울 눈금이 가장 큰 행성은 <span class="blank short"></span>이고, 저울 눈금이 가장 작은 장소는 <span class="blank"></span>입니다.
+    </div>
+  </div>
+
+  <div class="sheet-footer">
+    <span>초등 4학년 가상 과학 탐구실 연계 학습지 (1쪽)</span>
+    <span>초안 · 교사 확인 후 사용</span>
+  </div>
+</section>
+
+<!-- ==================== 2쪽: 화산 분출 비교 + 막대그래프 ==================== -->
+<section class="sheet">
+  <div class="sheet-head">
+    <h1>② 화산 분출 비교 탐구 활동지</h1>
+    <div class="meta">4학년 과학 · 땅의 변화 (화산) · 2/4쪽</div>
+  </div>
+
+  <table class="namebox" aria-label="이름 쓰는 칸">
+    <tr>
+      <td class="k">학년</td><td style="width:18mm"></td>
+      <td class="k">반</td><td style="width:18mm"></td>
+      <td class="k">번호</td><td style="width:18mm"></td>
+      <td class="k">이름</td><td class="grow"></td>
+    </tr>
+  </table>
+
+  <div class="goal"><b>탐구 목표</b>마그마의 끈적임에 따른 용암이 흐른 거리를 비교해 <b>막대그래프</b>로 나타내고, 현무암과 화강암의 특징을 설명할 수 있다.</div>
+
+  <div class="q">
+    <div class="q-title"><span class="no">1</span> [실험 전 예상] 화산 가스 압력이 같을 때, 마그마가 묽을수록 용암은 어떻게 흐를까요?</div>
+    <div class="q-body">
+      <div class="choices-inline">
+        <span>① 더 멀리 흘러내린다</span>
+        <span>② 비슷하게 흐른다</span>
+        <span>③ 분화구 근처에 쌓인다</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="q">
+    <div class="q-title"><span class="no">2</span> [공정한 비교 실험] 가스 압력은 <b>50%로 같게</b> 두고, 마그마 끈적임만 바꾸어 분출 결과를 기록해 봅시다.</div>
+    <div class="q-body">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>실험 조건 (가스 50% 고정)</th>
+            <th>용암이 흐른 거리 (m)</th>
+            <th>화산재 높이·퍼짐</th>
+            <th>흔들림 정도</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>묽은 마그마</b> (끈적임 20%)</td><td></td><td></td><td></td>
+          </tr>
+          <tr>
+            <td><b>보통 마그마</b> (끈적임 50%)</td><td></td><td></td><td></td>
+          </tr>
+          <tr>
+            <td><b>끈적한 마그마</b> (끈적임 90%)</td><td></td><td></td><td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="q">
+    <div class="q-title"><span class="no">3</span> [자료 정리] 마그마 끈적임별 <b>용암이 흐른 거리(m)</b>를 <b>막대그래프</b>로 그려 비교해 봅시다. <span class="tag">비교 → 막대그래프</span></div>
+    <div class="q-body">
+      <div class="graph-wrap">
+        <div class="graph-caption">
+          <span>제목: 마그마 끈적임에 따른 용암이 흐른 거리 비교</span>
+          <span>한 칸 = 50 m · 0부터 폭과 간격을 같게 그려요</span>
+        </div>
+        <svg viewBox="0 0 650 226" xmlns="http://www.w3.org/2000/svg" aria-label="마그마 끈적임별 용암 거리 막대그래프 모눈">
+          <text x="6" y="15" font-size="10.5" font-weight="bold" fill="#222">용암 거리(m)</text>
+          <!-- 0 ~ 450 (9칸, 한 칸 18px, y=184가 0) -->
+          <g stroke="#cbd5e1" stroke-width="1">
+            <line x1="72" y1="22" x2="585" y2="22"/>
+            <line x1="72" y1="40" x2="585" y2="40" stroke="#64748b"/>
+            <line x1="72" y1="58" x2="585" y2="58"/>
+            <line x1="72" y1="76" x2="585" y2="76" stroke="#64748b"/>
+            <line x1="72" y1="94" x2="585" y2="94"/>
+            <line x1="72" y1="112" x2="585" y2="112" stroke="#64748b"/>
+            <line x1="72" y1="130" x2="585" y2="130"/>
+            <line x1="72" y1="148" x2="585" y2="148" stroke="#64748b"/>
+            <line x1="72" y1="166" x2="585" y2="166"/>
+          </g>
+          <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3">
+            <line x1="160" y1="22" x2="160" y2="184"/>
+            <line x1="330" y1="22" x2="330" y2="184"/>
+            <line x1="500" y1="22" x2="500" y2="184"/>
+          </g>
+          <line x1="72" y1="22" x2="72" y2="184" stroke="#111" stroke-width="2"/>
+          <line x1="72" y1="184" x2="585" y2="184" stroke="#111" stroke-width="2"/>
+          <g font-size="11" text-anchor="end" fill="#222">
+            <text x="64" y="44">400</text>
+            <text x="64" y="80">300</text>
+            <text x="64" y="116">200</text>
+            <text x="64" y="152">100</text>
+            <text x="64" y="188">0</text>
+          </g>
+          <g font-size="11.5" font-weight="bold" text-anchor="middle" fill="#111">
+            <text x="160" y="205">묽음 (20%)</text>
+            <text x="330" y="205">보통 (50%)</text>
+            <text x="500" y="205">끈적함 (90%)</text>
+          </g>
+          <text x="615" y="205" font-size="10" font-weight="bold" text-anchor="middle" fill="#222">(끈적임)</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="q">
+    <div class="q-title"><span class="no">4</span> [암석 비교] 화산 활동으로 만들어지는 대표 암석의 특징을 알맞게 선으로 이어 봅시다.</div>
+    <div class="q-body">
+      <div class="match">
+        <ul class="match-col">
+          <li><b>현무암</b></li>
+          <li><b>화강암</b></li>
+        </ul>
+        <div class="match-dots">
+          <span>● &nbsp;&nbsp;&nbsp;&nbsp; ●</span>
+          <span>● &nbsp;&nbsp;&nbsp;&nbsp; ●</span>
+        </div>
+        <ul class="match-col">
+          <li>지하 깊은 곳에서 천천히 식음 · 밝은 색 · 알갱이 큼</li>
+          <li>지표에서 빨리 식음 · 어두운 색 · 알갱이 작음(일부 구멍)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="q">
+    <div class="q-title"><span class="no">5</span> [결론 쓰기] 막대그래프를 보고 마그마의 끈적임과 용암이 흐른 거리의 관계를 한 문장으로 써 봅시다.</div>
+    <div class="q-body">
+      <div class="answer-lines"><div></div><div></div></div>
+    </div>
+  </div>
+
+  <div class="sheet-footer">
+    <span>초등 4학년 가상 과학 탐구실 연계 학습지 (2쪽)</span>
+    <span>초안 · 교사 확인 후 사용</span>
+  </div>
+</section>
+
+<!-- ==================== 3쪽: 물의 상태 변화 + 꺾은선그래프 ==================== -->
+<section class="sheet">
+  <div class="sheet-head">
+    <h1>③ 물의 상태 변화 탐구 활동지</h1>
+    <div class="meta">4학년 과학 · 물의 상태 변화 · 3/4쪽</div>
+  </div>
+
+  <table class="namebox" aria-label="이름 쓰는 칸">
+    <tr>
+      <td class="k">학년</td><td style="width:18mm"></td>
+      <td class="k">반</td><td style="width:18mm"></td>
+      <td class="k">번호</td><td style="width:18mm"></td>
+      <td class="k">이름</td><td class="grow"></td>
+    </tr>
+  </table>
+
+  <div class="goal"><b>탐구 목표</b>물의 상태가 변할 때 부피와 무게를 관찰하고, 시간에 따라 변하는 무게를 <b>꺾은선그래프</b>로 나타낼 수 있다.</div>
+
+  <div class="q">
+    <div class="q-title"><span class="no">1</span> [실험 전 예상] 뚜껑을 닫은 채 물을 얼리면 높이와 무게는 어떻게 변할까요?</div>
+    <div class="q-body">
+      <div class="choices-inline">
+        <span>① 높이↑ · 무게 그대로</span>
+        <span>② 높이↓ · 무게 그대로</span>
+        <span>③ 높이↑ · 무게↑</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="q">
+    <div class="q-title"><span class="no">2</span> [실험 A · 밀폐 상태] <b>뚜껑을 닫은 채</b> 온도를 바꾸며 높이와 무게를 기록해 봅시다.</div>
+    <div class="q-body">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>온도 (가상 모형 설정)</th>
+            <th>-15°C (얼리기)</th>
+            <th>0°C (녹는 중)</th>
+            <th>20°C (교실 물)</th>
+            <th>100°C (끓음)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>관찰된 상태</th>
+            <td></td><td></td><td></td><td></td>
+          </tr>
+          <tr>
+            <th>부피 (mL)</th>
+            <td></td><td></td><td></td><td></td>
+          </tr>
+          <tr>
+            <th>저울 무게 (g)</th>
+            <td></td><td></td><td></td><td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="q">
+    <div class="q-title"><span class="no">3</span> [실험 B · 변화 관찰] <b>[↺ 초기화] → [🔓 뚜껑 열기] → [☁️ 끓음+김 (115°C 설정)]</b>을 눌러 끓기 시작한 때(0초)부터 <b>3초마다</b> 남은 무게(g)를 적고 <b>꺾은선그래프</b>로 그려 봅시다. <span class="tag">시간 변화 → 꺾은선그래프</span></div>
+    <div class="q-body">
+      <table class="data" style="margin-bottom:2mm;">
+        <thead>
+          <tr>
+            <th style="width:24%">가열 시간 (초)</th>
+            <th>0초 (처음)</th>
+            <th>3초</th>
+            <th>6초</th>
+            <th>9초</th>
+            <th>12초</th>
+            <th>15초</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>남은 물의 질량 (g)</th>
+            <td>200 g</td><td></td><td></td><td></td><td></td><td></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="graph-wrap">
+        <div class="graph-caption">
+          <span>제목: 가열 시간에 따라 남은 물의 양</span>
+          <span>한 칸 = 20 g · 눈금 사이는 어림해 점을 찍고 직선으로 이어요</span>
+        </div>
+        <svg viewBox="0 0 650 214" xmlns="http://www.w3.org/2000/svg" aria-label="가열 시간에 따라 남은 물의 양 꺾은선그래프 모눈">
+          <text x="6" y="15" font-size="10.5" font-weight="bold" fill="#222">남은 질량(g)</text>
+          <!-- 0 ~ 200 (10칸, 한 칸 16px, y=182가 0, y=22가 200) -->
+          <g stroke="#cbd5e1" stroke-width="1">
+            <line x1="66" y1="22" x2="585" y2="22" stroke="#64748b"/>
+            <line x1="66" y1="38" x2="585" y2="38"/>
+            <line x1="66" y1="54" x2="585" y2="54"/>
+            <line x1="66" y1="70" x2="585" y2="70"/>
+            <line x1="66" y1="86" x2="585" y2="86"/>
+            <line x1="66" y1="102" x2="585" y2="102" stroke="#64748b"/>
+            <line x1="66" y1="118" x2="585" y2="118"/>
+            <line x1="66" y1="134" x2="585" y2="134"/>
+            <line x1="66" y1="150" x2="585" y2="150"/>
+            <line x1="66" y1="166" x2="585" y2="166"/>
+          </g>
+          <!-- 세로 모눈선 (0, 3, 6, 9, 12, 15초) -->
+          <g stroke="#cbd5e1" stroke-width="1">
+            <line x1="110" y1="22" x2="110" y2="182"/>
+            <line x1="198" y1="22" x2="198" y2="182"/>
+            <line x1="286" y1="22" x2="286" y2="182"/>
+            <line x1="374" y1="22" x2="374" y2="182"/>
+            <line x1="462" y1="22" x2="462" y2="182"/>
+            <line x1="550" y1="22" x2="550" y2="182"/>
+          </g>
+          <line x1="66" y1="22" x2="66" y2="182" stroke="#111" stroke-width="2"/>
+          <line x1="66" y1="182" x2="585" y2="182" stroke="#111" stroke-width="2"/>
+          <g font-size="11" text-anchor="end" fill="#222">
+            <text x="58" y="26">200</text>
+            <text x="58" y="58">160</text>
+            <text x="58" y="90">120</text>
+            <text x="58" y="106">100</text>
+            <text x="58" y="122">80</text>
+            <text x="58" y="154">40</text>
+            <text x="58" y="186">0</text>
+          </g>
+          <circle cx="110" cy="22" r="4.5" fill="#111"/>
+          <g font-size="11.5" font-weight="bold" text-anchor="middle" fill="#111">
+            <text x="110" y="200">0초</text>
+            <text x="198" y="200">3초</text>
+            <text x="286" y="200">6초</text>
+            <text x="374" y="200">9초</text>
+            <text x="462" y="200">12초</text>
+            <text x="550" y="200">15초</text>
+          </g>
+          <text x="615" y="200" font-size="10" font-weight="bold" text-anchor="middle" fill="#222">가열 시간(초)</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="q">
+    <div class="q-title"><span class="no">4</span> [오개념 확인 OX] 맞으면 O, 틀리면 X에 ○표 해 봅시다.</div>
+    <div class="q-body">
+      <div class="ox-row">
+        <span>(1) 물이 얼어 얼음이 되면 부피는 늘어나고 무게는 변하지 않는다.</span>
+        <span class="ox">O X</span>
+      </div>
+      <div class="ox-row">
+        <span>(2) 끓는 물 위에서 보이는 하얀 김은 기체인 수증기 그 자체이다.</span>
+        <span class="ox">O X</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-footer">
+    <span>초등 4학년 가상 과학 탐구실 연계 학습지 (3쪽)</span>
+    <span>초안 · 교사 확인 후 사용</span>
+  </div>
+</section>
+
+<!-- ==================== 4쪽: 지층·화석 + 그래프 선택 마무리 ==================== -->
+<section class="sheet">
+  <div class="sheet-head">
+    <h1>④ 지층·화석 탐구 &amp; 그래프 정리 활동지</h1>
+    <div class="meta">4학년 과학 · 지층과 화석 (심화 확장) · 4/4쪽</div>
+  </div>
+
+  <table class="namebox" aria-label="이름 쓰는 칸">
+    <tr>
+      <td class="k">학년</td><td style="width:18mm"></td>
+      <td class="k">반</td><td style="width:18mm"></td>
+      <td class="k">번호</td><td style="width:18mm"></td>
+      <td class="k">이름</td><td class="grow"></td>
+    </tr>
+  </table>
+
+  <div class="goal"><b>탐구 목표</b>지층과 화석이 만들어지는 순서를 정리하고, 자료의 성격에 알맞은 그래프를 선택할 수 있다.</div>
+
+  <div class="q">
+    <div class="q-title"><span class="no">1</span> [실험 전 예상] 수평으로 쌓인 지층에서 가장 먼저(오래전) 쌓인 층은 어디일까요?</div>
+    <div class="q-body">
+      <div class="choices-inline">
+        <span>① 가장 아래층</span>
+        <span>② 가운데 층</span>
+        <span>③ 가장 위층</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="q">
+    <div class="q-title"><span class="no">2</span> [순서 정리] 지층과 화석이 만들어져 우리 눈에 보이기까지의 과정을 순서대로 번호(1~4)를 써 봅시다.</div>
+    <div class="q-body">
+      <table class="data">
+        <tbody>
+          <tr>
+            <td style="width:14%">( &nbsp;&nbsp;&nbsp;&nbsp; )</td>
+            <td class="left">오랜 세월 위에서 꾹꾹 눌려 단단한 지층과 화석이 된다.</td>
+          </tr>
+          <tr>
+            <td>( &nbsp;&nbsp;&nbsp;&nbsp; )</td>
+            <td class="left">강물이나 바다에서 운반된 퇴적물이 여러 층으로 차곡차곡 쌓인다.</td>
+          </tr>
+          <tr>
+            <td>( &nbsp;&nbsp;&nbsp;&nbsp; )</td>
+            <td class="left">땅이 솟아오르고 비바람에 깎여 지층과 화석이 드러난다.</td>
+          </tr>
+          <tr>
+            <td>( &nbsp;&nbsp;&nbsp;&nbsp; )</td>
+            <td class="left">죽은 옛날 생물이 바닥에 가라앉아 퇴적물에 빠르게 덮인다.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="q">
+    <div class="q-title"><span class="no">3</span> [화석 추리 도감] 5단계에서 1개 이상 직접 발굴하고, 다른 생물로도 바꾸어 발굴해 각 화석이 알려 주는 <b>옛날 환경</b>을 적어 봅시다.</div>
+    <div class="q-body">
+      <table class="data">
+        <thead>
+          <tr>
+            <th style="width:22%">발굴한 화석</th>
+            <th style="width:18%">발굴 체크</th>
+            <th>이 화석이 알려 주는 옛날 자연환경 (바다 / 강가·숲 등)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>🐚 암모나이트</td><td>☐ 완료</td><td></td></tr>
+          <tr><td>🦕 공룡 뼈</td><td>☐ 완료</td><td></td></tr>
+          <tr><td>🪲 삼엽충</td><td>☐ 완료</td><td></td></tr>
+          <tr><td>🌿 고사리 잎</td><td>☐ 완료</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="q">
+    <div class="q-title"><span class="no">4</span> [수학×과학 그래프 선택 퀴즈] 알맞은 그래프 이름에 ○표 해 봅시다. <span class="tag">자료 정리 핵심</span></div>
+    <div class="q-body">
+      • 지구·달·화성·목성처럼 <b>서로 다른 항목의 크기를 비교</b>할 때는 ( <b>막대그래프</b> / <b>꺾은선그래프</b> )가 알맞습니다.<br>
+      • 시간이 지나면서 <b>끓는 물의 무게가 연속적으로 변하는 모습</b>을 나타낼 때는 ( <b>막대그래프</b> / <b>꺾은선그래프</b> )가 알맞습니다.
+    </div>
+  </div>
+
+  <div class="q">
+    <div class="q-title"><span class="no">5</span> [탐구 소감] 4가지 가상 실험 중 가장 흥미로웠던 실험과 새롭게 알게 된 점을 적어 봅시다.</div>
+    <div class="q-body">
+      <div class="answer-box">
+        <div class="answer-lines"><div></div><div></div><div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-footer">
+    <span>초등 4학년 가상 과학 탐구실 연계 학습지 (4쪽)</span>
+    <span>초안 · 교사 확인 후 사용</span>
+  </div>
+</section>
+
+</body>
+</html>
