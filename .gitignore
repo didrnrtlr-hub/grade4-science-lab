@@ -1,0 +1,4 @@
+# 교사용 정답·해설지는 공개 저장소에 올리지 않고 로컬에만 보관
+outputs/*정답*.html
+.DS_Store
+Thumbs.db
